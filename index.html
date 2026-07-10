@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuji Seal ID Card Generator & Excel Tool</title>
+    <!-- Google Fonts for crisp corporate styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #0A5AA6;
+            --secondary-blue: #1C75BC;
+            --light-blue-bg: #E6F3FC;
+            --accent-red: #FF0000;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #F1F5F9;
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: var(--primary-blue);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            background-color: #FFF;
+            border: 1px solid #CBD5E1;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-blue);
+            color: #FFF;
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 6px -1px rgba(10, 90, 166, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* WORKSPACE GRID STYLE */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #FFF;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            padding: 24px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+            border-bottom: 2px solid #F1F5F9;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-left: 3px solid var(--primary-blue);
+            padding-left: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(10, 90, 166, 0.1);
+        }
+
+        .two-column-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Image Upload Area */
+        .image-uploader {
+            border: 2px dashed #CBD5E1;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            background-color: #FFF;
+            transition: all 0.2s;
+        }
+
+        .image-uploader:hover {
+            border-color: var(--primary-blue);
+            background-color: #F0F9FF;
+        }
+
+        .image-uploader i {
+            font-size: 20px;
+            color: var(--secondary-blue);
+            margin-bottom: 4px;
+        }
+
+        .image-uploader p {
+            font-size: 12px;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        
+        .image-uploader span {
+            font-size: 10px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .image-uploader input[type="file"] {
+            display: none;
+        }
+
+        /* Sliders Styles */
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .slider-row label {
+            width: 140px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .slider-control-wrapper {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-control {
+            flex-grow: 1;
+            accent-color: var(--primary-blue);
+            cursor: pointer;
+        }
+
+        .slider-val {
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            width: 45px;
+            text-align: right;
+        }
+
+        /* Color Picker Row */
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .color-picker-group label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #475569;
+            flex-grow: 1;
+        }
+
+        .color-input {
+            border: none;
+            width: 40px;
+            height: 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            background: none;
+        }
+
+        /* Action Buttons */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: #FFF;
+        }
+
+        .btn-primary:hover {
+            background-color: #084985;
+        }
+
+        .btn-outline {
+            background-color: #FFF;
+            border: 1px solid #CBD5E1;
+            color: var(--text-dark);
+        }
+
+        .btn-outline:hover {
+            background-color: #F1F5F9;
+        }
+
+        /* ID CARD RENDERING DESIGN (CR80 ratio) */
+        .card-preview-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0;
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Container designed to prevent overlapping elements surrounding when scaled */
+        .card-preview-scale-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            transition: height 0.15s ease-out;
+        }
+
+        .id-card-wrapper {
+            width: 580px;
+            height: 406px; /* Perfect Aspect Ratio for 9 x 6.3 cm (10:7 Ratio) */
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            background-color: #FFF;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            user-select: none;
+            border: 1px solid #CBD5E1;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Card Header */
+        .card-header {
+            height: 75px;
+            background-color: #FFFFFF;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #F1F5F9;
+            z-index: 2;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            max-width: 160px;
+            height: 55px;
+        }
+
+        .logo-fuji-icon {
+            max-height: 100%;
+            max-width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease-out;
+        }
+
+        .logo-img-default {
+            height: 42px; /* Base height */
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .company-name-section {
+            text-align: right;
+            line-height: 1.35;
+            transition: all 0.1s ease-out;
+        }
+
+        .company-name-en {
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .company-name-th {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        /* Card Body (Gradient + Waves) */
+        .card-body {
+            flex-grow: 1;
+            background: linear-gradient(180deg, #99D4FA 0%, #CBEBFF 50%, #72C7FC 100%);
+            position: relative;
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            padding: 14px 18px 12px 20px;
+            gap: 20px;
+            z-index: 1;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Beautiful Wave Graphics at the bottom mimicking image_98e61c.png */
+        .card-waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.85;
+            transition: opacity 0.1s ease-out;
+        }
+
+        /* Card Elements layout over waves */
+        .card-body > * {
+            z-index: 2;
+        }
+
+        /* Employee Photo Container with Overflow controller */
+        .photo-container {
+            width: 110px;
+            height: 140px;
+            border: 2px solid #FFFFFF;
+            background-color: #E2E8F0;
+            overflow: hidden;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: all 0.1s ease-out;
+        }
+
+        .photo-container img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Employee Details Text Fields */
+        .details-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            padding-bottom: 15px;
+            transition: all 0.1s ease-out;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 90px 1fr;
+            align-items: center;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0E2954;
+            letter-spacing: 0.3px;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0E2954;
+        }
+
+        /* Red Warning Banner Pill at the absolute bottom center */
+        .warning-pill-container {
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 3;
+            transition: all 0.1s ease-out;
+        }
+
+        .warning-pill {
+            background-color: #FFFFFF;
+            border: 2.5px solid #000000;
+            border-radius: 10px;
+            padding: 6px 16px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--accent-red);
+            white-space: nowrap;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            letter-spacing: 0.2px;
+            transition: all 0.1s ease-out;
+        }
+
+        /* Toast notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #0F172A;
+            color: #F8FAFC;
+            padding: 14px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            font-weight: 600;
+            border-left: 4px solid #10B981;
+        }
+
+        .toast-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* EXCEL STYLES */
+        .excel-blueprint {
+            background-color: #F8FAFC;
+            border-radius: 12px;
+            border: 1px solid #CBD5E1;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .grid-sim {
+            display: grid;
+            grid-template-columns: 50px repeat(7, 1fr);
+            gap: 1px;
+            background-color: #CBD5E1;
+            padding: 1px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+
+        .grid-cell {
+            background-color: #FFF;
+            padding: 10px;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+        }
+
+        .grid-cell.header {
+            background-color: #E2E8F0;
+            font-weight: bold;
+            color: #475569;
+            justify-content: center;
+        }
+
+        .grid-cell.bold-label {
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .grid-cell.input-box {
+            background-color: #FEF08A;
+            border: 1px dashed #EAB308;
+        }
+
+        .grid-cell.formula {
+            background-color: #F0FDF4;
+            color: #15803D;
+            font-style: italic;
+        }
+
+        .grid-cell.photo-zone {
+            background-color: #EFF6FF;
+            border: 1px dashed #3B82F6;
+            color: #2563EB;
+            font-weight: 600;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .code-box-container {
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .code-box {
+            background-color: #0F172A;
+            color: #E2E8F0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 13.5px;
+            overflow-x: auto;
+            line-height: 1.5;
+            max-height: 450px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFF;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* PRINT STYLING (Scales base card dynamically to exactly User Configured Dimensions in cm) */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0; /* Removes default browser headers, footers, URLs, and dates */
+            }
+
+            body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Hide all user interface controls and unnecessary page elements completely */
+            header, 
+            .tab-buttons, 
+            #excel-view,
+            .workspace-grid > .panel:first-child,
+            p,
+            .panel-title {
+                display: none !important;
+            }
+
+            /* Reset grid/container layouts to render only the card */
+            .container {
+                max-width: none !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .workspace-grid {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .workspace-grid > .panel:last-child {
+                background: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .card-preview-area {
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+                position: static !important;
+            }
+
+            /* Size the printing area exactly to the physical CM configured by user */
+            .card-preview-scale-container {
+                padding: 0 !important;
+                margin: 0 !important;
+                height: var(--print-height, 6.3cm) !important;
+                width: var(--print-width, 9.0cm) !important;
+                display: block !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+            }
+
+            /* Shrinks/stretches base 580px layout perfectly to the physical CM box on print page */
+            .id-card-wrapper {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 580px !important;  /* Locks base layout width */
+                margin: 0 !important;
+                transform: scale(var(--print-scale, 0.586)) !important; /* Dynamically computed scale */
+                transform-origin: top left !important;
+                box-shadow: none !important;
+                border: 1px solid #CBD5E1 !important;
+                page-break-inside: avoid !important;
+                visibility: visible !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+
+            .id-card-wrapper * {
+                visibility: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>ระบบจัดการและทำบัตรพนักงานอัตโนมัติ (Fuji Seal)</h1>
+            <p>เวอร์ชันอัปเกรดระดับโปรซูเปอร์คัสตอม: ปรับแก้ขยับ ยืดหด และคัสตอมทุกวัตถุบนตัวบัตรได้อย่างอิสระเรียลไทม์</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('creator-view')">
+                <i class="fa-solid fa-id-card"></i> โปรแกรมทำบัตรพิมพ์ตรงนี้
+            </button>
+            <button class="tab-btn" onclick="switchTab('excel-view')">
+                <i class="fa-solid fa-file-excel"></i> วิธีทำลง Excel จริง + โค้ด VBA
+            </button>
+        </div>
+
+        <!-- TAB 1: ID CARD CREATOR WORKSPACE -->
+        <div id="creator-view" class="tab-content active">
+            <div class="workspace-grid">
+                
+                <!-- Controller Panel -->
+                <div class="panel">
+                    <div class="panel-title">
+                        <span><i class="fa-solid fa-sliders"></i> แผงปรับแต่งบัตรพนักงาน (Customizer Panel)</span>
+                        <button class="btn btn-outline" style="padding: 4px 10px; font-size: 11px;" onclick="resetAllConfig()">รีเซ็ตทั้งหมด</button>
+                    </div>
+                    
+                    <!-- Section 1: Images Upload -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-image"></i> 1. อัปโหลดรูปภาพ
+                        </div>
+                        <div class="two-column-grid">
+                            <div class="form-group">
+                                <label>โลโก้บริษัทจริง</label>
+                                <div class="image-uploader" onclick="document.getElementById('logo-input').click()">
+                                    <i class="fa-solid fa-file-image"></i>
+                                    <p>อัปโหลดโลโก้</p>
+                                    <span>(เปลี่ยนโลโก้เริ่มต้น)</span>
+                                    <input type="file" id="logo-input" accept="image/*" onchange="previewLogo(event)">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>รูปถ่ายพนักงาน</label>
+                                <div class="image-uploader" onclick="document.getElementById('photo-input').click()">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <p>อัปโหลดรูปพนักงาน</p>
+                                    <span>(เปลี่ยนรูปพนักงาน)</span>
+                                    <input type="file" id="photo-input" accept="image/*" onchange="previewImage(event)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Logo Adjustment -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-crop-simple"></i> 2. ปรับแต่งโลโก้ (Logo Positioning)
+                        </div>
+                        
+                        <div class="slider-row">
+                            <label>ขนาดโลโก้:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="logo-scale-slider" class="slider-control" min="40" max="180" value="100" oninput="adjustCardElements()">
+                                <span class="slider-val" id="logo-scale-val">100%</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขยับ ซ้าย-ขวา:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="logo-x-slider" class="slider-control" min="-50" max="50" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="logo-x-val">0px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขยับ ขึ้น-ลง:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="logo-y-slider" class="slider-control" min="-30" max="30" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="logo-y-val">0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Company Name Adjustments -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-building"></i> 3. ขยับชื่อบริษัท (Company Title Adjustment)
+                        </div>
+                        
+                        <div class="slider-row">
+                            <label>ขนาดตัวอักษร EN:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="company-en-size" class="slider-control" min="8" max="24" value="14" oninput="adjustCardElements()">
+                                <span class="slider-val" id="company-en-size-val">14px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขนาดตัวอักษร TH:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="company-th-size" class="slider-control" min="8" max="18" value="10" oninput="adjustCardElements()">
+                                <span class="slider-val" id="company-th-size-val">10px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขยับ ซ้าย-ขวา:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="company-x" class="slider-control" min="-50" max="50" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="company-x-val">0px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขยับ ขึ้น-ลง:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="company-y" class="slider-control" min="-30" max="30" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="company-y-val">0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Employee Photo Frame Adjustments -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-id-badge"></i> 4. จัดกรอบ & ซูมรูปถ่าย (Photo Frame & Pan)
+                        </div>
+                        
+                        <!-- Frame scale -->
+                        <div class="slider-row">
+                            <label>ขนาดกรอบรูป:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="frame-scale" class="slider-control" min="70" max="130" value="100" oninput="adjustCardElements()">
+                                <span class="slider-val" id="frame-scale-val">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- Frame Move X/Y -->
+                        <div class="slider-row">
+                            <label>กรอบ ซ้าย-ขวา:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="frame-x" class="slider-control" min="-40" max="40" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="frame-x-val">0px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>กรอบ ขึ้น-ลง:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="frame-y" class="slider-control" min="-30" max="30" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="frame-y-val">0px</span>
+                            </div>
+                        </div>
+                        
+                        <hr style="margin: 10px 0; border: none; border-top: 1px solid #E2E8F0;">
+
+                        <!-- Photo Pan/Zoom -->
+                        <div class="slider-row">
+                            <label>ซูมรูปถ่ายพนักงาน:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="photo-zoom" class="slider-control" min="100" max="300" value="100" oninput="adjustCardElements()">
+                                <span class="slider-val" id="photo-zoom-val">100%</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>รูปพนักงาน ซ้าย-ขวา:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="photo-x" class="slider-control" min="-50" max="50" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="photo-x-val">0px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>รูปพนักงาน ขึ้น-ลง:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="photo-y" class="slider-control" min="-50" max="50" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="photo-y-val">0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Metadata (Details) Text Adjustments -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-align-left"></i> 5. จัดตำแหน่งกลุ่มข้อมูลพนักงาน (Metadata Details)
+                        </div>
+                        
+                        <div class="slider-row">
+                            <label>ขนาดหัวข้อ:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="details-label-size" class="slider-control" min="10" max="24" value="13" oninput="adjustCardElements()">
+                                <span class="slider-val" id="details-label-size-val">13px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขนาดตัวข้อมูล:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="details-value-size" class="slider-control" min="10" max="24" value="13" oninput="adjustCardElements()">
+                                <span class="slider-val" id="details-value-size-val">13px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ระยะห่างบรรทัด:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="details-gap" class="slider-control" min="4" max="22" value="10" oninput="adjustCardElements()">
+                                <span class="slider-val" id="details-gap-val">10px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขยับ ซ้าย-ขวา:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="details-x" class="slider-control" min="-50" max="50" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="details-x-val">0px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขยับ ขึ้น-ลง:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="details-y" class="slider-control" min="-40" max="40" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="details-y-val">0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 6: Text Values -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-font"></i> 6. ข้อความและข้อมูลบัตร
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="input-name">ชื่อ-นามสกุลพนักงาน</label>
+                            <input type="text" id="input-name" class="form-control" value="นาย สากล คงใจมั่น" oninput="updateCardData()">
+                        </div>
+
+                        <div class="two-column-grid">
+                            <div class="form-group">
+                                <label for="input-position">ตำแหน่ง</label>
+                                <input type="text" id="input-position" class="form-control" value="รปภ" oninput="updateCardData()">
+                            </div>
+                            <div class="form-group">
+                                <label for="input-warning">ป้ายคำเตือนด้านล่าง</label>
+                                <input type="text" id="input-warning" class="form-control" value="โปรดติดบัตรทุกครั้งเมื่อเข้ามาปฏิบัติงานในบริษัท" oninput="updateCardData()">
+                            </div>
+                        </div>
+
+                        <div class="two-column-grid">
+                            <div class="form-group">
+                                <label for="input-issue">วันออกบัตร</label>
+                                <input type="text" id="input-issue" class="form-control" value="1 มกราคม 2569" oninput="updateCardData()">
+                            </div>
+                            <div class="form-group">
+                                <label for="input-expiry">วันบัตรหมดอายุ</label>
+                                <input type="text" id="input-expiry" class="form-control" value="31 ธันวาคม 2569" oninput="updateCardData()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 7: Warning Pill & Background Colors -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-palette"></i> 7. ตกแต่งสีสัน & ขนาดป้ายเตือน (Pill & Color)
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ขนาดอักษรเตือน:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="pill-font-size" class="slider-control" min="9" max="20" value="13.5" step="0.5" oninput="adjustCardElements()">
+                                <span class="slider-val" id="pill-font-size-val">13.5px</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ตำแหน่งเตือน ขึ้น-ลง:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="pill-y-offset" class="slider-control" min="-30" max="30" value="0" oninput="adjustCardElements()">
+                                <span class="slider-val" id="pill-y-offset-val">0px</span>
+                            </div>
+                        </div>
+
+                        <div class="two-column-grid">
+                            <div class="color-picker-group">
+                                <label>สีป้ายเตือน:</label>
+                                <input type="color" id="warning-bg-color" class="color-input" value="#FFFFFF" onchange="adjustColors()">
+                            </div>
+                            <div class="color-picker-group">
+                                <label>สีอักษรคำเตือน:</label>
+                                <input type="color" id="warning-text-color" class="color-input" value="#FF0000" onchange="adjustColors()">
+                            </div>
+                        </div>
+
+                        <div class="two-column-grid">
+                            <div class="color-picker-group">
+                                <label>สีพื้นบัตร (บน):</label>
+                                <input type="color" id="card-bg-top" class="color-input" value="#99D4FA" onchange="adjustColors()">
+                            </div>
+                            <div class="color-picker-group">
+                                <label>สีพื้นบัตร (ล่าง):</label>
+                                <input type="color" id="card-bg-bottom" class="color-input" value="#72C7FC" onchange="adjustColors()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NEW Section 8: Sizing and Custom Background -->
+                    <div class="control-section">
+                        <div class="section-subtitle">
+                            <i class="fa-solid fa-expand"></i> 8. ขนาดบัตร & พื้นหลังคัสตอม (Size & Background)
+                        </div>
+                        
+                        <div class="two-column-grid" style="margin-bottom: 12px;">
+                            <div class="form-group">
+                                <label>ความกว้างพิมพ์จริง (ซม.)</label>
+                                <input type="number" id="card-width-cm" class="form-control" value="9.0" step="0.1" min="5" max="20" oninput="adjustCardElements()">
+                            </div>
+                            <div class="form-group">
+                                <label>ความสูงพิมพ์จริง (ซม.)</label>
+                                <input type="number" id="card-height-cm" class="form-control" value="6.3" step="0.1" min="4" max="15" oninput="adjustCardElements()">
+                            </div>
+                        </div>
+
+                        <div class="slider-row" style="margin-bottom: 15px;">
+                            <label>ซูมหน้าจอพรีวิว (Screen):</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="preview-zoom-slider" class="slider-control" min="50" max="150" value="100" oninput="adjustCardElements()">
+                                <span class="slider-val" id="preview-zoom-val">100%</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>อัปโหลดรูปพื้นหลังบัตรใหม่ (Custom Background)</label>
+                            <div class="image-uploader" onclick="document.getElementById('bg-file-input').click()">
+                                <i class="fa-solid fa-image"></i>
+                                <p id="bg-file-label">คลิกเพื่ออัปโหลดภาพพื้นหลัง</p>
+                                <span>(เปลี่ยนภาพพื้นหลังสีฟ้าเดิม)</span>
+                                <input type="file" id="bg-file-input" accept="image/*" onchange="previewCustomBg(event)">
+                            </div>
+                        </div>
+
+                        <div class="slider-row">
+                            <label>ความเข้มคลื่นพื้นหลังเดิม:</label>
+                            <div class="slider-control-wrapper">
+                                <input type="range" id="wave-opacity-slider" class="slider-control" min="0" max="100" value="85" oninput="adjustCardElements()">
+                                <span class="slider-val" id="wave-opacity-val">85%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-outline" onclick="resetLogoToDefault()">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> รีเซ็ตโลโก้ภาพหลัก
+                        </button>
+                        <button class="btn btn-primary" onclick="window.print()">
+                            <i class="fa-solid fa-print"></i> สั่งพิมพ์บัตรพนักงาน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Card Preview Panel -->
+                <div class="panel" style="background-color: #F8FAFC; overflow: visible;">
+                    <div class="panel-title">
+                        <span><i class="fa-solid fa-eye"></i> บัตรพนักงานแบบตอบสนองต่อผู้ใช้งาน</span>
+                    </div>
+                    
+                    <div class="card-preview-area">
+                        <!-- Scale wrapper container to safely isolate zoom without layout breakages -->
+                        <div class="card-preview-scale-container" id="scale-container">
+                            <!-- THE ACTUAL ID CARD SPEC-FOR-SPEC -->
+                            <div class="id-card-wrapper" id="printable-id-card">
+                                
+                                <!-- Header Section -->
+                                <div class="card-header">
+                                    <div class="logo-section">
+                                        <div class="logo-fuji-icon" id="logo-container">
+                                            <!-- Default Logo with custom resizing handlers -->
+                                            <img src="images (1).png" id="fuji-logo-img" class="logo-img-default" alt="Fuji Seal Logo" onerror="this.onerror=null; this.src='https://placehold.co/180x60/ffffff/0a5aa6?text=Fuji+Seal';">
+                                        </div>
+                                    </div>
+                                    <div class="company-name-section" id="company-name-section">
+                                        <div class="company-name-en" id="company-name-en">Fuji Seal Packaging (Thailand) Co., Ltd.</div>
+                                        <div class="company-name-th" id="company-name-th">บริษัท ฟูจิ ซีล แพคเกจจิ้ง (ประเทศไทย) จำกัด</div>
+                                    </div>
+                                </div>
+
+                                <!-- Blue Body Layout with Photos and Text -->
+                                <div class="card-body" id="card-preview-body">
+                                    
+                                    <!-- Curved decorative waves mirroring image_98e61c.png -->
+                                    <svg class="card-waves" viewBox="0 0 500 150" preserveAspectRatio="none">
+                                        <path d="M0,110 C150,150 350,70 500,110 L500,150 L0,150 Z" fill="#1C75BC" opacity="0.6"></path>
+                                        <path d="M0,130 C120,90 280,140 500,105 L500,150 L0,150 Z" fill="#FFFFFF" opacity="0.9"></path>
+                                        <path d="M0,140 C180,110 320,150 500,135 L500,150 L0,150 Z" fill="#99D4FA" opacity="0.5"></path>
+                                    </svg>
+
+                                    <!-- Employee Photo Container -->
+                                    <div class="photo-container" id="photo-container">
+                                        <img id="card-photo" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200&h=250" alt="Employee Photo">
+                                    </div>
+
+                                    <!-- Metadata Rows -->
+                                    <div class="details-container" id="details-container">
+                                        <div class="detail-row">
+                                            <span class="detail-label detail-label-node">ชื่อ-นามสกุล</span>
+                                            <span class="detail-value detail-value-node" id="card-name">นาย สากล คงใจมั่น</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label detail-label-node">ตำแหน่ง</span>
+                                            <span class="detail-value detail-value-node" id="card-position">รปภ</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label detail-label-node">วันออกบัตร</span>
+                                            <span class="detail-value detail-value-node" id="card-issue">1 มกราคม 2569</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label detail-label-node">วันหมดอายุ</span>
+                                            <span class="detail-value detail-value-node" id="card-expiry">31 ธันวาคม 2569</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Floating Bottom Security Warning -->
+                                    <div class="warning-pill-container" id="warning-pill-container">
+                                        <div class="warning-pill" id="card-warning-pill">โปรดติดบัตรทุกครั้งเมื่อเข้ามาปฏิบัติงานในบริษัท</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <p style="text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 15px;">
+                        * คุณสามารถเลื่อนปรับเปลี่ยนสไลเดอร์ขนาดทางซ้าย เพื่อขยับและย่อขยายขนาดองค์ประกอบทั้งหมดบนบัตรให้เรียงเป็นระเบียบสวยงามที่สุดก่อนสั่งพิมพ์ได้เลยครับ
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: EXCEL CONFIGURATION & AUTOMATION SCRIPTS -->
+        <div id="excel-view" class="tab-content">
+            <div class="panel" style="margin-bottom: 24px;">
+                <h2 class="panel-title">
+                    <span><i class="fa-solid fa-circle-info"></i> วิธีปรับแต่งค่าโลโก้และรูปภาพด้วยตัวเองบน Microsoft Excel</span>
+                </h2>
+                <div style="font-size: 15px; line-height: 1.6; color: #475569; margin-bottom: 20px;">
+                    กรณีที่คุณต้องการทำตารางลงระบบ Excel จริงของบริษัท และพบปัญหารูปภาพโลโก้หรือรูปพนักงานมีขนาดไม่ลงตัว สามารถแก้ไขได้ง่ายๆ ดังนี้:
+                    <ol style="margin-left: 20px; margin-top: 10px; list-style-type: decimal;">
+                        <li style="margin-bottom: 8px;"><strong>วิธีใส่โลโก้ให้อยู่นิ่งและพอดี:</strong> ในหน้าจอแผ่นงาน Excel เมนู <strong>แทรก (Insert) > รูปภาพ (Pictures)</strong> ให้เลือกไฟล์โลโก้ `images (1).png` จากนั้นปรับสัดส่วนภาพด้วยการดึงที่มุมรูปภาพเพื่อให้สมส่วน แล้วลากไปวางไว้ในมุมบัตรตามรูปตัวอย่าง <strong>(ตัวโลโก้จริงไม่ควรนำไปผูกกับโค้ด Macro เพื่อให้มันคงที่ตลอดเวลาไม่ขยับยืดตามความสูงเซลล์)</strong></li>
+                        <li style="margin-bottom: 8px;"><strong>วิธีลบขอบขาวของโลโก้ใน Excel:</strong> หากรูปภาพมีขอบขาว ให้คลิกที่รูปโลโก้ > แท็บเครื่องมือ <strong>รูปแบบรูปภาพ (Picture Format) > สี (Color) > กำหนดสีโปร่งใส (Set Transparent Color)</strong> จากนั้นคลิกที่ขอบขาวเพื่อเจาะทะลุโชว์สีพื้นหลัง</li>
+                        <li style="margin-bottom: 8px;"><strong>การจัดพิกัดการแปะของรูปพนักงาน:</strong> ในโค้ด VBA บรรทัดที่ระบุว่า <code>Set targetCell = Me.Range("F2:G6")</code> คุณสามารถปรับเปลี่ยนพิกัดเซลล์นี้เพื่อเลื่อนหรือปรับขนาดกรอบสำหรับแปะรูปพนักงานจริงบนหน้าจอได้</li>
+                    </ol>
+                </div>
+
+                <h2 class="panel-title">
+                    <span><i class="fa-solid fa-layer-group"></i> แผนผังหน้าตาราง Excel (Excel Template Layout)</span>
+                </h2>
+                <p style="font-size: 15px; margin-bottom: 15px;">
+                    วางโครงสร้างตำแหน่งของตารางในหน้ากระดาษ "Card" ของคุณให้ตรงตามพิกัดแถวและคอลัมน์ด้านล่าง:
+                </p>
+
+                <!-- Simulated grid layout representing cells -->
+                <div class="grid-sim">
+                    <!-- Column headers -->
+                    <div class="grid-cell header"></div>
+                    <div class="grid-cell header">A</div>
+                    <div class="grid-cell header">B</div>
+                    <div class="grid-cell header">C</div>
+                    <div class="grid-cell header">D</div>
+                    <div class="grid-cell header">E</div>
+                    <div class="grid-cell header">F (รูปภาพ)</div>
+                    <div class="grid-cell header">G</div>
+
+                    <!-- Row 1 -->
+                    <div class="grid-cell header">1</div>
+                    <div class="grid-cell font-weight: bold;" style="grid-column: span 7; background-color: #E6F3FC; color: var(--primary-blue); text-align: center; justify-content: center; font-weight: bold;">
+                        [ พื้นที่จัดวางโลโก้จริงทางฝั่งซ้าย และหัวข้อบริษัททางขวา ]
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="grid-cell header">2</div>
+                    <div class="grid-cell" style="grid-column: span 5; font-style: italic; color: #94A3B8;">เว้นช่วงขอบกราฟิกด้านหลัง</div>
+                    <div class="grid-cell photo-zone" style="grid-row: span 5; grid-column: span 2;">
+                        [ช่อง B2:C6]<br>ใช้เป็นพิกัดแปะรูป<br>โดย Macro
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="grid-cell header">3</div>
+                    <div class="grid-cell bold-label">ใส่รหัสค้นหา:</div>
+                    <div class="grid-cell input-box">EMP001</div>
+                    <div class="grid-cell" style="grid-column: span 3; color: var(--text-muted); font-size: 12px;"><- พิมพ์รหัสพนักงานตรงนี้</div>
+
+                    <!-- Row 4 -->
+                    <div class="grid-cell header">4</div>
+                    <div class="grid-cell bold-label">ชื่อ-นามสกุล:</div>
+                    <div class="grid-cell formula" style="grid-column: span 4;">=XLOOKUP(C3, Database!A:A, Database!B:B)</div>
+
+                    <!-- Row 5 -->
+                    <div class="grid-cell header">5</div>
+                    <div class="grid-cell bold-label">ตำแหน่ง:</div>
+                    <div class="grid-cell formula" style="grid-column: span 4;">=XLOOKUP(C3, Database!A:A, Database!C:C)</div>
+
+                    <!-- Row 6 -->
+                    <div class="grid-cell header">6</div>
+                    <div class="grid-cell bold-label">วันออกบัตร:</div>
+                    <div class="grid-cell formula" style="grid-column: span 4;">=XLOOKUP(C3, Database!A:A, Database!D:D)</div>
+
+                    <!-- Row 7 -->
+                    <div class="grid-cell header">7</div>
+                    <div class="grid-cell bold-label">หมดอายุ:</div>
+                    <div class="grid-cell formula" style="grid-column: span 6;">=XLOOKUP(C3, Database!A:A, Database!E:E)</div>
+                </div>
+            </div>
+
+            <!-- CODE PANEL -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <span><i class="fa-solid fa-code"></i> ชุดคำสั่ง Macro (VBA) สำหรับรันรูปพนักงานออโต้</span>
+                </h2>
+                <p style="font-size: 15px;">
+                    เปิดหน้าต่างแก้ไข VBA ในโปรแกรม Excel (กด Alt+F11) จากนั้นดับเบิ้ลคลิกชีต <strong>"Card"</strong> แล้วนำโค้ดนี้ไปวาง:
+                </p>
+
+                <div class="code-box-container">
+                    <button class="copy-btn" onclick="copyVbaCode()"><i class="fa-regular fa-copy"></i> คัดลอกโค้ด</button>
+                    <pre class="code-box" id="vba-code-block">
+Private Sub Worksheet_Change(ByVal Target As Range)
+    ' 1. ตรวจสอบหากไม่มีการแก้ไขข้อมูลรหัสพนักงานในช่อง C3 ให้หยุดการทำงาน
+    If Intersect(Target, Me.Range("C3")) Is Nothing Then Exit Sub
+    
+    Dim imgPath As String
+    Dim imgFolder As String
+    Dim empID As String
+    Dim pic As Picture
+    Dim targetCell As Range
+    
+    ' 2. ตั้งค่าที่อยู่โฟลเดอร์รูปพนักงานในคอมพิวเตอร์ของคุณ (ต้องปิดท้ายด้วยเครื่องหมาย \ เสมอ)
+    imgFolder = "C:\EmployeePhotos\" 
+    
+    ' 3. ดึงรหัสพนักงานที่ถูกกรอกเข้ามาใหม่
+    empID = Me.Range("C3").Value
+    
+    ' 4. กำหนดพื้นที่วางรูปภาพในตาราง (เลือกเป็นช่วงพิกัด F2 ถึง G6)
+    Set targetCell = Me.Range("F2:G6")
+    
+    ' 5. เคลียร์รูปภาพพนักงานเก่าทั้งหมดออก เพื่อเตรียมรูปถ่ายชุดใหม่มาแทน
+    For Each pic In Me.Pictures
+        If pic.Name = "EmpPhoto" Then pic.Delete
+    Next pic
+    
+    ' กรณีที่กดลบรหัสพนักงานเป็นช่องว่างเปล่า ให้สิ้นสุดคำสั่ง
+    If empID = "" Then Exit Sub
+    
+    ' 6. ตรวจหารูปภาพพนักงานทั้งนามสกุล JPG และ PNG
+    imgPath = imgFolder & empID & ".jpg"
+    If Dir(imgPath) = "" Then
+        imgPath = imgFolder & empID & ".png"
+    End If
+    
+    ' 7. หากพบภาพพนักงาน ให้วาดวางลงหน้าตารางพร้อมรักษาอัตราส่วนรูปไม่ให้บิดเบี้ยว
+    If Dir(imgPath) <> "" Then
+        Set pic = Me.Pictures.Insert(imgPath)
+        With pic
+            .Name = "EmpPhoto"
+            .ShapeRange.LockAspectRatio = msoTrue ' ล็อกสัดส่วนรูปถ่ายพนักงานไว้ไม่ให้แบนหรือยืด
+            .Top = targetCell.Top + 3
+            .Left = targetCell.Left + 3
+            .Height = targetCell.Height - 6 ' กำหนดความสูงรูปถ่ายพนักงานโดยเผื่อขอบตารางเล็กน้อย
+        End With
+    Else
+        ' แสดงแจ้งเตือนหากระบบตรวจค้นหาไม่เจอภาพพนักงานตรงกับรหัสดังกล่าว
+        MsgBox "ไม่พบรูปภาพพนักงาน รหัสพนักงาน: " & empID & " ในตำแหน่งไดเรกทอรี " & imgFolder, vbInformation, "ระบบออโตเมชันบัตรพนักงาน"
+    End If
+End Sub</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom elegant Toast notification -->
+    <div id="toast-message" class="toast-notification">
+        <i class="fa-solid fa-circle-check" style="color: #10B981; font-size: 18px;"></i>
+        <span id="toast-text">คัดลอกสำเร็จ!</span>
+    </div>
+
+    <script>
+        // Track states for custom modifications
+        const defaultLogoSrc = "images (1).png";
+        let defaultPhotoSrc = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200&h=250";
+
+        // Global layout Configuration State
+        let cardConfig = {
+            // Logo
+            logoScale: 100,
+            logoX: 0,
+            logoY: 0,
+            
+            // Company Name
+            companyEnSize: 14,
+            companyThSize: 10,
+            companyX: 0,
+            companyY: 0,
+
+            // Frame (Employee Container)
+            frameScale: 100,
+            frameX: 0,
+            frameY: 0,
+
+            // Employee Image Inside Frame
+            photoZoom: 100,
+            photoX: 0,
+            photoY: 0,
+
+            // Metadata text fields
+            labelSize: 13,
+            valueSize: 13,
+            detailsGap: 10,
+            detailsX: 0,
+            detailsY: 0,
+
+            // Bottom warning pill text
+            pillSize: 13.5,
+            pillY: 0,
+
+            // NEW: Sizing & Custom Background properties
+            cardWidthCm: 9.0,
+            cardHeightCm: 6.3,
+            previewZoom: 100,
+            waveOpacity: 85,
+            customBgSrc: ""
+        };
+
+        window.onload = function() {
+            // Setup default card view configuration
+            applyDynamicCardConfig();
+        };
+
+        // Tab switching controller
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Live binding inputs to ID Card preview elements
+        function updateCardData() {
+            document.getElementById('card-name').textContent = document.getElementById('input-name').value;
+            document.getElementById('card-position').textContent = document.getElementById('input-position').value;
+            document.getElementById('card-warning-pill').textContent = document.getElementById('input-warning').value;
+            document.getElementById('card-issue').textContent = document.getElementById('input-issue').value;
+            document.getElementById('card-expiry').textContent = document.getElementById('input-expiry').value;
+        }
+
+        // Logo Image Uploader & Preview handler
+        function previewLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const logoImg = document.getElementById('fuji-logo-img');
+                    logoImg.src = e.target.result;
+                    resetLogoSliders();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // File Uploader Handler for Employee
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('card-photo');
+                    img.src = e.target.result;
+                    resetPhotoSliders();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Custom Background Uploader Handler
+        function previewCustomBg(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    cardConfig.customBgSrc = e.target.result;
+                    document.getElementById('bg-file-label').textContent = file.name;
+                    applyDynamicCardConfig();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Capture sliders values and apply dynamically to elements on ID Card preview
+        function adjustCardElements() {
+            // Retrieve Logo Slider values
+            cardConfig.logoScale = document.getElementById('logo-scale-slider').value;
+            cardConfig.logoX = document.getElementById('logo-x-slider').value;
+            cardConfig.logoY = document.getElementById('logo-y-slider').value;
+
+            // Retrieve Company Name values
+            cardConfig.companyEnSize = document.getElementById('company-en-size').value;
+            cardConfig.companyThSize = document.getElementById('company-th-size').value;
+            cardConfig.companyX = document.getElementById('company-x').value;
+            cardConfig.companyY = document.getElementById('company-y').value;
+
+            // Retrieve Frame scale/translation values
+            cardConfig.frameScale = document.getElementById('frame-scale').value;
+            cardConfig.frameX = document.getElementById('frame-x').value;
+            cardConfig.frameY = document.getElementById('frame-y').value;
+
+            // Retrieve Image values inside frame
+            cardConfig.photoZoom = document.getElementById('photo-zoom').value;
+            cardConfig.photoX = document.getElementById('photo-x').value;
+            cardConfig.photoY = document.getElementById('photo-y').value;
+
+            // Retrieve Text Details fields
+            cardConfig.labelSize = document.getElementById('details-label-size').value;
+            cardConfig.valueSize = document.getElementById('details-value-size').value;
+            cardConfig.detailsGap = document.getElementById('details-gap').value;
+            cardConfig.detailsX = document.getElementById('details-x').value;
+            cardConfig.detailsY = document.getElementById('details-y').value;
+
+            // Retrieve Warning Pill values
+            cardConfig.pillSize = document.getElementById('pill-font-size').value;
+            cardConfig.pillY = document.getElementById('pill-y-offset').value;
+
+            // Retrieve New Size & Background values
+            cardConfig.cardWidthCm = parseFloat(document.getElementById('card-width-cm').value) || 9.0;
+            cardConfig.cardHeightCm = parseFloat(document.getElementById('card-height-cm').value) || 6.3;
+            cardConfig.previewZoom = parseInt(document.getElementById('preview-zoom-slider').value) || 100;
+            cardConfig.waveOpacity = parseInt(document.getElementById('wave-opacity-slider').value) || 85;
+
+            // Update DOM label displays
+            document.getElementById('logo-scale-val').textContent = cardConfig.logoScale + '%';
+            document.getElementById('logo-x-val').textContent = cardConfig.logoX + 'px';
+            document.getElementById('logo-y-val').textContent = cardConfig.logoY + 'px';
+
+            document.getElementById('company-en-size-val').textContent = cardConfig.companyEnSize + 'px';
+            document.getElementById('company-th-size-val').textContent = cardConfig.companyThSize + 'px';
+            document.getElementById('company-x-val').textContent = cardConfig.companyX + 'px';
+            document.getElementById('company-y-val').textContent = cardConfig.companyY + 'px';
+
+            document.getElementById('frame-scale-val').textContent = cardConfig.frameScale + '%';
+            document.getElementById('frame-x-val').textContent = cardConfig.frameX + 'px';
+            document.getElementById('frame-y-val').textContent = cardConfig.frameY + 'px';
+
+            document.getElementById('photo-zoom-val').textContent = cardConfig.photoZoom + '%';
+            document.getElementById('photo-x-val').textContent = cardConfig.photoX + 'px';
+            document.getElementById('photo-y-val').textContent = cardConfig.photoY + 'px';
+
+            document.getElementById('details-label-size-val').textContent = cardConfig.labelSize + 'px';
+            document.getElementById('details-value-size-val').textContent = cardConfig.valueSize + 'px';
+            document.getElementById('details-gap-val').textContent = cardConfig.detailsGap + 'px';
+            document.getElementById('details-x-val').textContent = cardConfig.detailsX + 'px';
+            document.getElementById('details-y-val').textContent = cardConfig.detailsY + 'px';
+
+            document.getElementById('pill-font-size-val').textContent = cardConfig.pillSize + 'px';
+            document.getElementById('pill-y-offset-val').textContent = cardConfig.pillY + 'px';
+
+            document.getElementById('preview-zoom-val').textContent = cardConfig.previewZoom + '%';
+            document.getElementById('wave-opacity-val').textContent = cardConfig.waveOpacity + '%';
+
+            // Apply all custom properties to live components
+            applyDynamicCardConfig();
+        }
+
+        // Apply dynamic transformations directly into style nodes
+        function applyDynamicCardConfig() {
+            // 0. Base Card Dimension and Screen Scaling Calculations
+            const cardWrapper = document.getElementById('printable-id-card');
+            const scaleContainer = document.getElementById('scale-container');
+            
+            if (cardWrapper && scaleContainer) {
+                const baseWidth = 580;
+                // Maintain perfect ratio derived from the physical centimeter configuration
+                const aspectRatio = cardConfig.cardWidthCm / cardConfig.cardHeightCm;
+                const calculatedHeight = baseWidth / aspectRatio;
+                
+                cardWrapper.style.width = baseWidth + "px";
+                cardWrapper.style.height = calculatedHeight + "px";
+                
+                // Scale the base high-res canvas elegantly using CSS Transform to avoid layout breaks on screen
+                const scaleFactor = cardConfig.previewZoom / 100;
+                cardWrapper.style.transform = "scale(" + scaleFactor + ")";
+                cardWrapper.style.transformOrigin = "center center";
+                
+                // Expand container height dynamically so scaled content does not overlap surrounding layout
+                scaleContainer.style.height = (calculatedHeight * scaleFactor + 10) + "px";
+
+                // Map physical sizing values directly to Print variables for WYSIWYG
+                const pixelWidth = cardConfig.cardWidthCm * (96 / 2.54);
+                const printScale = pixelWidth / baseWidth;
+
+                document.documentElement.style.setProperty('--print-width', cardConfig.cardWidthCm + 'cm');
+                document.documentElement.style.setProperty('--print-height', cardConfig.cardHeightCm + 'cm');
+                document.documentElement.style.setProperty('--print-scale', printScale);
+            }
+
+            // 1. Logo
+            const logoEl = document.getElementById('fuji-logo-img');
+            if (logoEl) {
+                logoEl.style.transform = "scale(" + (cardConfig.logoScale / 100) + ") translate(" + cardConfig.logoX + "px, " + cardConfig.logoY + "px)";
+            }
+
+            // 2. Company Name Block (Adjusting font-sizes & offsets)
+            const companyBlock = document.getElementById('company-name-section');
+            if (companyBlock) {
+                companyBlock.style.transform = "translate(" + cardConfig.companyX + "px, " + cardConfig.companyY + "px)";
+            }
+            const enName = document.getElementById('company-name-en');
+            if (enName) enName.style.fontSize = cardConfig.companyEnSize + "px";
+            const thName = document.getElementById('company-name-th');
+            if (thName) thName.style.fontSize = cardConfig.companyThSize + "px";
+
+            // 3. Employee Photo Frame Container Size & Position
+            const frameBox = document.getElementById('photo-container');
+            if (frameBox) {
+                // Apply width & height based on frame scale
+                const baseWidth = 110;
+                const baseHeight = 140;
+                const calculatedWidth = (baseWidth * (cardConfig.frameScale / 100));
+                const calculatedHeight = (baseHeight * (cardConfig.frameScale / 100));
+                
+                frameBox.style.width = calculatedWidth + "px";
+                frameBox.style.height = calculatedHeight + "px";
+                frameBox.style.transform = "translate(" + cardConfig.frameX + "px, " + cardConfig.frameY + "px)";
+            }
+
+            // 4. Employee Photo inside Frame (Zoom & Pan)
+            const photoEl = document.getElementById('card-photo');
+            if (photoEl) {
+                photoEl.style.transform = "scale(" + (cardConfig.photoZoom / 100) + ") translate(" + cardConfig.photoX + "px, " + cardConfig.photoY + "px)";
+            }
+
+            // 5. Metadata details Container
+            const detailsBlock = document.getElementById('details-container');
+            if (detailsBlock) {
+                detailsBlock.style.gap = cardConfig.detailsGap + "px";
+                detailsBlock.style.transform = "translate(" + cardConfig.detailsX + "px, " + cardConfig.detailsY + "px)";
+            }
+            document.querySelectorAll('.detail-label-node').forEach(node => {
+                node.style.fontSize = cardConfig.labelSize + "px";
+            });
+            document.querySelectorAll('.detail-value-node').forEach(node => {
+                node.style.fontSize = cardConfig.valueSize + "px";
+            });
+
+            // 6. Security Warning Pill sizing & position
+            const warningPill = document.getElementById('card-warning-pill');
+            if (warningPill) {
+                warningPill.style.fontSize = cardConfig.pillSize + "px";
+            }
+            const warningPillContainer = document.getElementById('warning-pill-container');
+            if (warningPillContainer) {
+                const defaultBottom = 22;
+                const calculatedBottom = defaultBottom - parseInt(cardConfig.pillY);
+                warningPillContainer.style.bottom = calculatedBottom + "px";
+            }
+
+            // 7. Background selection (Custom vs Default Gradient) and Wave opacity
+            const waveOverlay = document.querySelector('.card-waves');
+            if (waveOverlay) {
+                waveOverlay.style.opacity = cardConfig.waveOpacity / 100;
+            }
+
+            const cardBody = document.getElementById('card-preview-body');
+            if (cardBody) {
+                if (cardConfig.customBgSrc) {
+                    cardBody.style.background = "url('" + cardConfig.customBgSrc + "') center center / cover no-repeat";
+                } else {
+                    const bgTop = document.getElementById('card-bg-top').value;
+                    const bgBottom = document.getElementById('card-bg-bottom').value;
+                    cardBody.style.background = "linear-gradient(180deg, " + bgTop + " 0%, #CBEBFF 50%, " + bgBottom + " 100%)";
+                }
+            }
+        }
+
+        // Custom color palette configuration controller
+        function adjustColors() {
+            // Apply gradient or color changes immediately
+            applyDynamicCardConfig();
+            
+            const warnBg = document.getElementById('warning-bg-color').value;
+            const warnText = document.getElementById('warning-text-color').value;
+
+            // Apply immediately to the warning pill element
+            const pill = document.getElementById('card-warning-pill');
+            if (pill) {
+                pill.style.backgroundColor = warnBg;
+                pill.style.color = warnText;
+            }
+        }
+
+        // Clear logo sliders
+        function resetLogoSliders() {
+            cardConfig.logoScale = 100;
+            cardConfig.logoX = 0;
+            cardConfig.logoY = 0;
+            document.getElementById('logo-scale-slider').value = 100;
+            document.getElementById('logo-x-slider').value = 0;
+            document.getElementById('logo-y-slider').value = 0;
+            applyDynamicCardConfig();
+        }
+
+        // Clear photo sliders
+        function resetPhotoSliders() {
+            cardConfig.photoZoom = 100;
+            cardConfig.photoX = 0;
+            cardConfig.photoY = 0;
+            document.getElementById('photo-zoom').value = 100;
+            document.getElementById('photo-x').value = 0;
+            document.getElementById('photo-y').value = 0;
+            applyDynamicCardConfig();
+        }
+
+        // Restore default brand logo
+        function resetLogoToDefault() {
+            const logoImg = document.getElementById('fuji-logo-img');
+            logoImg.src = defaultLogoSrc;
+            document.getElementById('logo-input').value = ''; // clean input file
+            resetLogoSliders();
+        }
+
+        // Reset everything to stock
+        function resetAllConfig() {
+            resetLogoToDefault();
+            
+            // Restore default photo
+            document.getElementById('card-photo').src = defaultPhotoSrc;
+            document.getElementById('photo-input').value = '';
+            
+            // Reset Custom Background image
+            cardConfig.customBgSrc = "";
+            document.getElementById('bg-file-input').value = '';
+            document.getElementById('bg-file-label').textContent = 'คลิกเพื่ออัปโหลดภาพพื้นหลัง';
+
+            // Reset state
+            cardConfig = {
+                logoScale: 100,
+                logoX: 0,
+                logoY: 0,
+                companyEnSize: 14,
+                companyThSize: 10,
+                companyX: 0,
+                companyY: 0,
+                frameScale: 100,
+                frameX: 0,
+                frameY: 0,
+                photoZoom: 100,
+                photoX: 0,
+                photoY: 0,
+                labelSize: 13,
+                valueSize: 13,
+                detailsGap: 10,
+                detailsX: 0,
+                detailsY: 0,
+                pillSize: 13.5,
+                pillY: 0,
+                cardWidthCm: 9.0,
+                cardHeightCm: 6.3,
+                previewZoom: 100,
+                waveOpacity: 85,
+                customBgSrc: ""
+            };
+
+            // Reset UI Controllers Input Slider bounds
+            document.getElementById('logo-scale-slider').value = 100;
+            document.getElementById('logo-x-slider').value = 0;
+            document.getElementById('logo-y-slider').value = 0;
+
+            document.getElementById('company-en-size').value = 14;
+            document.getElementById('company-th-size').value = 10;
+            document.getElementById('company-x').value = 0;
+            document.getElementById('company-y').value = 0;
+
+            document.getElementById('frame-scale').value = 100;
+            document.getElementById('frame-x').value = 0;
+            document.getElementById('frame-y').value = 0;
+
+            document.getElementById('photo-zoom').value = 100;
+            document.getElementById('photo-x').value = 0;
+            document.getElementById('photo-y').value = 0;
+
+            document.getElementById('details-label-size').value = 13;
+            document.getElementById('details-value-size').value = 13;
+            document.getElementById('details-gap').value = 10;
+            document.getElementById('details-x').value = 0;
+            document.getElementById('details-y').value = 0;
+
+            document.getElementById('pill-font-size').value = 13.5;
+            document.getElementById('pill-y-offset').value = 0;
+
+            document.getElementById('card-width-cm').value = 9.0;
+            document.getElementById('card-height-cm').value = 6.3;
+            document.getElementById('preview-zoom-slider').value = 100;
+            document.getElementById('wave-opacity-slider').value = 85;
+
+            // Update Labels
+            document.getElementById('logo-scale-val').textContent = '100%';
+            document.getElementById('logo-x-val').textContent = '0px';
+            document.getElementById('logo-y-val').textContent = '0px';
+
+            document.getElementById('company-en-size-val').textContent = '14px';
+            document.getElementById('company-th-size-val').textContent = '10px';
+            document.getElementById('company-x-val').textContent = '0px';
+            document.getElementById('company-y-val').textContent = '0px';
+
+            document.getElementById('frame-scale-val').textContent = '100%';
+            document.getElementById('frame-x-val').textContent = '0px';
+            document.getElementById('frame-y-val').textContent = '0px';
+
+            document.getElementById('photo-zoom-val').textContent = '100%';
+            document.getElementById('photo-x-val').textContent = '0px';
+            document.getElementById('photo-y-val').textContent = '0px';
+
+            document.getElementById('details-label-size-val').textContent = '13px';
+            document.getElementById('details-value-size-val').textContent = '13px';
+            document.getElementById('details-gap-val').textContent = '10px';
+            document.getElementById('details-x-val').textContent = '0px';
+            document.getElementById('details-y-val').textContent = '0px';
+
+            document.getElementById('pill-font-size-val').textContent = '13.5px';
+            document.getElementById('pill-y-offset-val').textContent = '0px';
+
+            document.getElementById('preview-zoom-val').textContent = '100%';
+            document.getElementById('wave-opacity-val').textContent = '85%';
+
+            // Reset inputs values
+            document.getElementById('input-name').value = "นาย สากล คงใจมั่น";
+            document.getElementById('input-position').value = "รปภ";
+            document.getElementById('input-warning').value = "โปรดติดบัตรทุกครั้งเมื่อเข้ามาปฏิบัติงานในบริษัท";
+            document.getElementById('input-issue').value = "1 มกราคม 2569";
+            document.getElementById('input-expiry').value = "31 ธันวาคม 2569";
+            
+            updateCardData();
+            applyDynamicCardConfig();
+
+            // Reset colors
+            document.getElementById('warning-bg-color').value = "#FFFFFF";
+            document.getElementById('warning-text-color').value = "#FF0000";
+            document.getElementById('card-bg-top').value = "#99D4FA";
+            document.getElementById('card-bg-bottom').value = "#72C7FC";
+            adjustColors();
+        }
+
+        // Custom Toast display function
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Clipboard copying for macro code block
+        function copyVbaCode() {
+            const vbaCode = document.getElementById('vba-code-block').innerText;
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = vbaCode;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempTextArea);
+            showToast("คัดลอกโค้ด VBA เรียบร้อยแล้ว! นำไปวางใน Excel ได้เลย");
+        }
+    </script>
+</body>
+</html>
